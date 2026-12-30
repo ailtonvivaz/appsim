@@ -1,0 +1,29 @@
+name: Compatibility scenario
+description: Propose a repeatable interaction that should work in a sample app.
+body:
+  - type: input
+    id: sample
+    attributes:
+      label: Shareable source and version
+      description: Link to a public source revision or name a fixture in this repository.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Starting state and interactions
+      description: Describe how to build it, which features are simulated and where to tap. Use synthetic data.
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: How would we detect a missed action?
+      description: Specify what must change on screen and what a failed run would show.
+    validations:
+      required: true
+  - type: textarea
+    id: comparison
+    attributes:
+      label: Optional comparison
+      description: Include the first observed difference between appsim and iOS Simulator. Omit private logs.

@@ -1,0 +1,11 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+out="../../build/fixtures/network-flows/NetworkFlows.app"
+mkdir -p "$out"
+cp Info.plist "$out/Info.plist"
+xcrun --sdk iphonesimulator clang -arch arm64 -mios-simulator-version-min=17.0 \
+    -fobjc-arc -Wall -Werror -framework UIKit -framework Foundation \
+    -o "$out/NetworkFlows" main.m
+/usr/bin/codesign -f -s - "$out"
+echo "build/fixtures/network-flows/NetworkFlows.app"

@@ -1,0 +1,11 @@
+appsim
+Copyright 2026 Ailton Vieira Pinto Filho
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes software derived from simless
+(https://github.com/abacusai/simless, commit b930130),
+Copyright 2026 Abacus.AI, Inc., licensed under the Apache License, Version 2.0.
+The modified files are native/contact_events.m (from Runtime/touch.m),
+native/permission_adapters.m (permission selectors from Runtime/Permissions.swift),
+native/keychain.m and native/process_environment.m (keychain and confstr approach).

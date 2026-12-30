@@ -1,0 +1,25 @@
+name: Installed package
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  counters:
+    name: Counter, negative control and recovery
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Prepare the locked dependencies and toolchain notices
+        run: |
+          rustup component add rust-docs
+          cargo fetch --locked --target aarch64-apple-darwin
+      - name: Run both clients from a temporary installation
+        env:
+          CARGO_NET_OFFLINE: "true"
+        run: bash scripts/check.sh smoke

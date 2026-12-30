@@ -1,0 +1,17 @@
+name: Feature request
+description: Describe an interaction or integration that appsim cannot support yet.
+body:
+  - type: textarea
+    id: usecase
+    attributes:
+      label: What are you trying to do?
+      description: Include an example a maintainer can reproduce without an account or private build.
+    validations:
+      required: true
+  - type: textarea
+    id: completion
+    attributes:
+      label: How would we know it works?
+      description: Describe the smallest visible result and behavior when the capability is missing.
+    validations:
+      required: true

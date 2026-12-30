@@ -1,0 +1,37 @@
+[package]
+name = "appsim"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+license = "Apache-2.0"
+description = "Local, supervised iOS app instances on Apple silicon"
+publish = false
+
+[[bin]]
+name = "appsim"
+path = "src/main.rs"
+required-features = ["engine"]
+
+[features]
+default = ["engine"]
+engine = ["dep:hmac", "dep:plist", "dep:rusqlite", "dep:rustix", "dep:tempfile"]
+test-hooks = []
+
+[dependencies]
+base64 = "0.22"
+hmac = { version = "0.12", optional = true }
+libc = "0.2"
+plist = { version = "1.11", optional = true }
+rusqlite = { version = "0.37", features = ["hooks", "limits"], optional = true }
+tempfile = { version = "3", optional = true }
+rustix = { version = "1", features = ["fs", "net"], optional = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+
+[dev-dependencies]
+png = "0.18"
+tempfile = "3"
+
+[profile.release]
+strip = "symbols"
