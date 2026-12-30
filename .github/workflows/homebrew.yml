@@ -1,0 +1,55 @@
+name: Homebrew
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: appsim-tap
+  cancel-in-progress: false
+
+jobs:
+  tap:
+    if: github.repository == 'ailtonvivaz/appsim' && github.ref_type == 'tag' && !github.event.release.prerelease
+    runs-on: ubuntu-24.04
+    environment: homebrew
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify the published download and generate the cask
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor HEAD origin/main
+          version=$(python3 -B scripts/release.py version "$GITHUB_REF_NAME")
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" = "$GITHUB_REF_NAME"
+          gh release download "$GITHUB_REF_NAME" --dir dist --pattern SHA256SUMS --pattern "appsim-$version-arm64.dmg"
+          python3 -B scripts/release.py cask "$GITHUB_REF_NAME" > "$RUNNER_TEMP/appsim.rb"
+          ruby -c "$RUNNER_TEMP/appsim.rb"
+      - name: Update only the appsim cask
+        env:
+          DEPLOY_KEY: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test -n "$DEPLOY_KEY"
+          key=$(mktemp "$RUNNER_TEMP/tap.XXXXXXXX")
+          trap 'rm -f "$key" "$key.hosts"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$key"
+          unset DEPLOY_KEY
+          echo 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "$key.hosts"
+          export GIT_SSH_COMMAND="ssh -F /dev/null -o IdentitiesOnly=yes -i $key -o UserKnownHostsFile=$key.hosts -o StrictHostKeyChecking=yes"
+          git clone --single-branch --branch main git@github.com:ailtonvivaz/homebrew-tap.git "$RUNNER_TEMP/tap"
+          cd "$RUNNER_TEMP/tap"
+          install -m 644 "$RUNNER_TEMP/appsim.rb" Casks/appsim.rb
+          git add -- Casks/appsim.rb
+          git diff --cached --quiet && exit 0
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "Update appsim to $GITHUB_REF_NAME" -- Casks/appsim.rb
+          git push origin HEAD:main

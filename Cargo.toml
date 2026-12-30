@@ -22,7 +22,7 @@ base64 = "0.22"
 hmac = { version = "0.12", optional = true }
 libc = "0.2"
 plist = { version = "1.11", optional = true }
-rusqlite = { version = "0.37", features = ["hooks", "limits"], optional = true }
+rusqlite = { version = "0.41", features = ["hooks", "limits", "fallible_uint"], optional = true }
 tempfile = { version = "3", optional = true }
 rustix = { version = "1", features = ["fs", "net"], optional = true }
 serde = { version = "1", features = ["derive"] }

@@ -9,6 +9,7 @@ case "${1:-quick}" in
         cargo test --locked --no-default-features --lib --test reader
         cargo check --locked --no-default-features --examples
         python3 -B tests/package_layout.py
+        python3 -B tests/release_pipeline.py
         ;;
     native)
         cargo test --locked
@@ -16,6 +17,17 @@ case "${1:-quick}" in
         cargo build --locked --release --bin appsim
         bash viewer/build.sh
         node examples/inspect.mjs target/release/appsim build/fixtures/swift-uikit/Counter.app
+        ;;
+    regression)
+        for mode in normal animated drawing; do
+            bash fixtures/Counter/build.sh "$mode"
+        done
+        for fixture in Input Camera AppData; do
+            bash "fixtures/$fixture/build.sh"
+        done
+        export APPSIM_CLI="${APPSIM_CLI:-$PWD/target/release/appsim}"
+        (cd tests && python3 -B -m unittest -v stream_rate app_rate home camera_extended camera app_data)
+        python3 -B tests/latency.py
         ;;
     tools)
         cargo build --locked --release --bin appsim
@@ -42,10 +54,13 @@ case "${1:-quick}" in
         done
         cargo build --locked --release --no-default-features --example counter
         package="$(python3 -B scripts/package.py)"
+        if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
+            echo "package=$package" >> "$GITHUB_OUTPUT"
+        fi
         python3 -B tests/packaged.py "$package" --native-only
         ;;
     *)
-        echo 'Usage: bash scripts/check.sh [quick|native|tools|smoke]' >&2
+        echo 'Usage: bash scripts/check.sh [quick|native|tools|smoke|regression]' >&2
         exit 2
         ;;
 esac

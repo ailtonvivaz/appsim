@@ -770,7 +770,7 @@ impl Registry {
         Self::initialize(db, root)
     }
 
-    fn initialize(db: Connection, root: PathBuf) -> Result<Self> {
+    fn initialize(mut db: Connection, root: PathBuf) -> Result<Self> {
         db.busy_handler(Some(wait_for_writer)).map_err(db_error)?;
         db.execute_batch("PRAGMA synchronous=EXTRA; PRAGMA trusted_schema=OFF;")
             .map_err(db_error)?;
@@ -886,7 +886,9 @@ impl Registry {
     /// connection belongs to the monitor, and all lease and ownership writes
     /// must still use the normal bounded writer policy.
     pub fn try_save_health(&mut self, instance: &mut Instance) -> Result<bool> {
-        self.db.busy_handler(None).map_err(db_error)?;
+        self.db
+            .busy_handler(None::<fn(i32) -> bool>)
+            .map_err(db_error)?;
         let result = self.save(instance);
         self.db
             .busy_handler(Some(wait_for_writer))

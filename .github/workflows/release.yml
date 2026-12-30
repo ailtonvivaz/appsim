@@ -1,0 +1,115 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    if: github.repository == 'ailtonvivaz/appsim' && github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the release is on main and has a matching version
+        run: |
+          git merge-base --is-ancestor HEAD origin/main
+          git diff --exit-code HEAD -- Cargo.toml Cargo.lock
+          python3 -B scripts/release.py version "$GITHUB_REF_NAME"
+          python3 -B tests/release_pipeline.py
+  security:
+    needs: tag
+    uses: ./.github/workflows/security.yml
+  checks:
+    needs: tag
+    uses: ./.github/workflows/ci.yml
+  package:
+    needs: [security, checks]
+    name: Test, sign and notarize arm64
+    runs-on: xcode-27
+    timeout-minutes: 70
+    environment: mac-signing
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Verify signing configuration
+        env:
+          CONFIGURED: ${{ secrets.APPLE_CERTIFICATE != '' && secrets.APPLE_CERTIFICATE_PASSWORD != '' && secrets.APPLE_SIGNING_IDENTITY != '' && secrets.APPLE_API_KEY != '' && secrets.APPLE_API_KEY_ID != '' && secrets.APPLE_API_ISSUER != '' }}
+        run: |
+          if [[ "$CONFIGURED" != true ]]; then
+            echo "::error::Configure the six mac-signing secrets listed in RELEASING.md"
+            exit 1
+          fi
+      - name: Prepare locked dependencies
+        run: |
+          rustup component add rust-docs
+          cargo fetch --locked --target aarch64-apple-darwin
+      - id: installed
+        env:
+          CARGO_NET_OFFLINE: "true"
+        run: bash scripts/check.sh smoke
+      - name: Exercise the candidate
+        env:
+          APPSIM_CLI: ${{ steps.installed.outputs.package }}/bin/appsim
+        run: bash scripts/check.sh regression
+      - name: Sign, notarize and staple
+        env:
+          PACKAGE: ${{ steps.installed.outputs.package }}
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: bash scripts/sign-macos.sh "$PACKAGE"
+      - name: Check the signed installation and make the source archive
+        run: |
+          set -euo pipefail
+          mount=$(mktemp -d "$RUNNER_TEMP/appsim-mount.XXXXXXXX")
+          hdiutil attach -quiet -readonly -nobrowse -mountpoint "$mount" dist/*.dmg
+          trap 'hdiutil detach -quiet "$mount"' EXIT
+          python3 -B tests/packaged.py "$mount/appsim" --native-only
+          python3 -B scripts/release.py assets "$GITHUB_REF_NAME"
+          (cd dist && shasum -a 256 -c SHA256SUMS)
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: release
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+  draft:
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: release
+          path: dist
+      - name: Stage the exact tested files for publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          version=${GITHUB_REF_NAME#v}
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)" = "$GITHUB_SHA"
+          test "$(wc -l < SHA256SUMS)" -eq 2
+          sha256sum --strict -c SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
+            --title "appsim $version" --generate-notes "appsim-$version-arm64.dmg" \
+            "appsim-$version-source.zip" SHA256SUMS

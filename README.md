@@ -2,7 +2,7 @@
 
 Run an iOS app on your Mac without booting a simulator. Give each test its own copy, tap a control, read the accessibility tree and check the pixels that changed.
 
-**[0.1.0 developer preview](https://github.com/ailtonvivaz/appsim/releases/tag/v0.1.0)** · [Quick start](#quick-start) · [Headless tests](#run-the-same-test-without-a-window) · [Client protocol](docs/rust-foundation/protocol.md) · [Rendering limits](docs/rust-foundation/visual.md) · [Contributing](CONTRIBUTING.md)
+**[0.1.0 developer preview](https://github.com/ailtonvivaz/appsim/releases/tag/v0.1.0)** · [Quick start](#quick-start) · [Headless tests](#run-the-same-test-without-a-window) · [Documentation](docs/rust-foundation/README.md) · [Client protocol](docs/rust-foundation/protocol.md) · [Rendering limits](docs/rust-foundation/visual.md) · [Contributing](CONTRIBUTING.md)
 
 Use the included viewer to interact with an app, or [connect a test runner, IDE or agent](docs/integration.md) through a child process. Each instance has its own data and controls. You can stream H.264 video, adjust the frame rate and drive multiple copies independently.
 
@@ -66,6 +66,10 @@ appsim prepares a private copy of the simulator bundle, adapts it to Mac Catalys
 Use trusted builds and disposable data. An app can access the network by default. The local restrictions do not provide a security boundary for untrusted code. See [security and reporting](SECURITY.md).
 
 Some UIKit and SwiftUI behavior depends on the host OS. Typography, separators, glass effects and system UI can differ. React Native support is experimental. Confirm platform-specific behavior on iOS Simulator or a device. Store downloads, physical device control and complete system emulation are outside this preview.
+
+## Distribution
+
+The initial 0.1.0 release contains source. See the [release guide](RELEASING.md) for the signed build workflow and Homebrew availability.
 
 ## License
 

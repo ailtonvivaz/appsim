@@ -441,7 +441,7 @@ fn sql_error(err: rusqlite::Error) -> Error {
 }
 
 fn query(path: &Path, req: &Request, source: &str, bytes: u64) -> Result<Value> {
-    let db = Connection::open_with_flags(
+    let mut db = Connection::open_with_flags(
         path,
         OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
     )
@@ -461,7 +461,8 @@ fn query(path: &Path, req: &Request, source: &str, bytes: u64) -> Result<Value> 
     db.progress_handler(
         1000,
         Some(move || started.elapsed() > Duration::from_millis(500)),
-    );
+    )
+    .map_err(sql_error)?;
     db.execute_batch("PRAGMA trusted_schema=OFF; PRAGMA query_only=ON; PRAGMA temp_store=MEMORY;")
         .map_err(sql_error)?;
     let mut tables = Vec::new();

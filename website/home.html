@@ -1,0 +1,95 @@
+<main id="main">
+  <section class="hero" aria-labelledby="intro">
+    <div class="map" aria-hidden="true"></div>
+    <div class="wrap stage">
+      <div class="lead">
+        <p class="preview"><span></span> Developer preview <b>{{version}}</b></p>
+        <h1 id="intro">Run iOS apps<br>without the<br><em>Simulator.</em></h1>
+        <p class="dek">Test your iOS Simulator build on an Apple silicon Mac with appsim’s CLI or your own tools.</p>
+        <div class="actions">
+          <a class="primary" href="start.html">Get started <svg class="icon"><use href="#arrow"/></svg></a>
+          <a class="plain" href="https://github.com/ailtonvivaz/appsim">GitHub <svg class="icon"><use href="#arrow"/></svg></a>
+        </div>
+        <div class="command"><span aria-hidden="true">$</span><code>appsim run Hike.app --offline</code></div>
+      </div>
+      <figure class="demo" id="demo">
+        <div class="device">
+          <span class="keys" aria-hidden="true"></span>
+          <div class="screen">
+            <img src="assets/hike.png" alt="Lake Aurora in the North Cascades. A sunrise over the lake, route statistics and elevation profile." width="804" height="1748" fetchpriority="high">
+            <img src="assets/hike-saved.png" class="second" alt="" width="804" height="1748">
+            <div class="status" aria-hidden="true">
+              <span>9:41</span><i></i>
+              <svg viewBox="0 0 69 14">
+                <path d="M2 10v2m4.1-5v5m4.1-8v8m4.1-11v11" stroke="currentColor" stroke-width="2.9" stroke-linecap="round"/>
+                <path d="M21 4.4q8.5-8 17 0l-2 2q-6.5-6.1-13 0zm3.3 3.5q5.2-5 10.4 0l-2 2q-3.2-3-6.4 0zm3.3 3.5q1.9-2 3.8 0L29.5 14z"/>
+                <rect x="43.5" y="1.5" width="22" height="11" fill="none" stroke="currentColor" opacity=".5" rx="3.5"/>
+                <rect x="45" y="3" width="19" height="8" rx="2"/><path d="M67 5q3 2 0 4" opacity=".6"/>
+              </svg>
+            </div>
+            <button type="button" id="save" class="js" aria-label="Save hike" aria-pressed="false" aria-describedby="replay" style="{{geometry}}"></button>
+          </div>
+          <div class="tap-hint js" aria-hidden="true">
+            <span>Try it</span>
+            <svg viewBox="0 0 92 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2">
+              <path d="M84 3Q74 48 5 48m14-13L4 48l15 9"/>
+            </svg>
+          </div>
+        </div>
+        <figcaption id="replay"><span aria-hidden="true"></span><a href="examples.html#recreate-the-hiking-demo">UIKit sample · Interactive replay</a></figcaption>
+      </figure>
+    </div>
+  </section>
+  <section class="features wrap" aria-labelledby="features">
+    <div class="chapter">
+      <h2 id="features">One app per <em>instance.</em></h2>
+      <a class="plain" href="features.html">Features and limits <svg class="icon"><use href="#arrow"/></svg></a>
+    </div>
+    <div class="details">
+      <div>
+        <svg class="illustration" viewBox="0 0 42 42" aria-hidden="true"><rect x="7" y="3" width="20" height="29" rx="5"/><rect x="15" y="10" width="20" height="29" rx="5" fill="var(--paper)"/><path class="accent" d="M21 23h8m-4-4v8"/><path d="M23 35h4"/></svg>
+        <h3>Keep the original intact</h3>
+        <p>Start with an arm64 Simulator build on Apple silicon. appsim adapts and signs a private copy for Mac Catalyst. Use disposable test data.</p>
+        <a href="start.html#bring-your-own-build">Bring your own build</a>
+      </div>
+      <div>
+        <svg class="illustration" viewBox="0 0 42 42" aria-hidden="true"><path d="M13 5H6v8M29 5h7v8M13 37H6v-8m23 8h7v-8"/><circle class="accent" cx="20" cy="20" r="8"/><path d="m20 20 11 4-5 2-2 6z" fill="var(--paper)"/></svg>
+        <h3>Test a failure case</h3>
+        <p>Simulate a failed Face ID match or a lost Bluetooth connection. Check the recovery screen in the accessibility tree and a screenshot.</p>
+        <a href="tools.html">Explore testing tools</a>
+      </div>
+      <div>
+        <svg class="illustration" viewBox="0 0 42 42" aria-hidden="true"><path d="m14 12-10 9 10 9m14-18 10 9-10 9"/><path class="accent" d="M24 6 18 36"/></svg>
+        <h3>Connect your tools</h3>
+        <p>Launch the Rust engine as a child process. Send JSON over standard input from a test runner, an editor or an agent. No daemon required.</p>
+        <a href="integration.html">Build an integration</a>
+      </div>
+    </div>
+  </section>
+  <section class="clients" aria-labelledby="clients">
+    <div class="wrap split">
+      <div>
+        <h2 id="clients">Try a <em>tiny app.</em></h2>
+        <p>Start with the UIKit counter. After one tap, the value should move from 0 to 1 and a red marker should turn green.</p>
+        <p>Run these commands from a trusted checkout on an Apple silicon Mac with Xcode and Rust.</p>
+        <a href="examples.html" class="plain">Browse the samples <svg class="icon"><use href="#arrow"/></svg></a>
+      </div>
+      <div class="console">
+        <div role="tablist" aria-label="Choose a language" class="js">{{tabs}}</div>
+        {{commands}}
+      </div>
+    </div>
+  </section>
+  <section class="trail" aria-labelledby="trail">
+    <div class="wrap">
+      <div class="trail-identity"><img src="assets/trail.svg" width="46" height="46" alt="">Trail Desktop</div>
+      <h2 id="trail">Watch every <em>step.</em></h2>
+      <p>Trail Desktop brings iOS and Android into one window. Watch an agent work, take over by hand and replay the test.</p>
+      <div class="actions">
+        <a class="primary" href="https://gettrail.dev">Explore Trail <svg class="icon"><use href="#external"/></svg></a>
+        <a class="plain" href="https://github.com/ailtonvivaz/trail">Trail on GitHub <svg class="icon"><use href="#external"/></svg></a>
+      </div>
+      <p class="note">Trail’s desktop interface for appsim is in development. You can use the engine independently with the <a href="integration.html">client protocol</a>.</p>
+    </div>
+  </section>
+</main>

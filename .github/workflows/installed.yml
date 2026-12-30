@@ -2,6 +2,12 @@ name: Installed package
 
 on:
   workflow_dispatch:
+  workflow_call:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '13 4 * * 6'
 
 permissions:
   contents: read
@@ -10,7 +16,7 @@ jobs:
   counters:
     name: Counter, negative control and recovery
     runs-on: xcode-27
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -23,3 +29,17 @@ jobs:
         env:
           CARGO_NET_OFFLINE: "true"
         run: bash scripts/check.sh smoke
+        id: installed
+      - name: Verify media, controls, storage and latency
+        env:
+          APPSIM_CLI: ${{ steps.installed.outputs.package }}/bin/appsim
+        run: bash scripts/check.sh regression
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: latency
+          path: build/latency.json
+          retention-days: 14
+      - name: Run extended tool fixtures weekly
+        if: github.event_name == 'schedule'
+        run: bash scripts/check.sh tools

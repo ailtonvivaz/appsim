@@ -30,4 +30,6 @@ For [optional tools](docs/rust-foundation/tools.md), run `bash scripts/check.sh 
 
 The first two commands are the pull request checks. The last command builds three native counters and a deliberately ineffective control, installs a temporary copy of the package and checks the Rust and Python clients. The installed test is also available as a manual workflow. See [local verification](docs/rust-foundation/README.md#local-verification) for focused checks and optional fixtures.
 
+See the [release guide](RELEASING.md) for signing and distribution.
+
 Open a focused pull request. Include commands, the result before and after your change and anything you could not verify. Keep generated builds and private test artifacts out of the diff. Contributions are licensed under [Apache 2.0](LICENSE).
