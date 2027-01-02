@@ -19,7 +19,7 @@ test-hooks = []
 
 [dependencies]
 base64 = "0.22"
-hmac = { version = "0.12", optional = true }
+hmac = { version = "0.13", optional = true }
 libc = "0.2"
 plist = { version = "1.11", optional = true }
 rusqlite = { version = "0.41", features = ["hooks", "limits", "fallible_uint"], optional = true }
