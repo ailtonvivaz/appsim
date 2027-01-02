@@ -18,7 +18,7 @@ engine = ["dep:hmac", "dep:plist", "dep:rusqlite", "dep:rustix", "dep:tempfile"]
 test-hooks = []
 
 [dependencies]
-base64 = "0.22"
+base64 = "0.23"
 hmac = { version = "0.12", optional = true }
 libc = "0.2"
 plist = { version = "1.11", optional = true }
