@@ -81,6 +81,14 @@ jobs:
           hdiutil attach -quiet -readonly -nobrowse -mountpoint "$mount" dist/*.dmg
           trap 'hdiutil detach -quiet "$mount"' EXIT
           python3 -B tests/packaged.py "$mount/appsim" --native-only
+          version=${GITHUB_REF_NAME#v}
+          unpacked=$(mktemp -d "$RUNNER_TEMP/appsim-archive.XXXXXXXX")
+          tar -xzf "dist/appsim-$version-macos-arm64.tar.gz" -C "$unpacked"
+          diff -r "$mount/appsim" "$unpacked/appsim-$version-macos-arm64"
+          for binary in appsim appsim-viewer; do
+            codesign --verify --strict -R=notarized --check-notarization \
+              "$unpacked/appsim-$version-macos-arm64/bin/$binary"
+          done
           python3 -B scripts/release.py assets "$GITHUB_REF_NAME"
           (cd dist && shasum -a 256 -c SHA256SUMS)
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
@@ -108,8 +116,9 @@ jobs:
           set -euo pipefail
           version=${GITHUB_REF_NAME#v}
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)" = "$GITHUB_SHA"
-          test "$(wc -l < SHA256SUMS)" -eq 2
+          test "$(wc -l < SHA256SUMS)" -eq 3
           sha256sum --strict -c SHA256SUMS
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
             --title "appsim $version" --generate-notes "appsim-$version-arm64.dmg" \
+            "appsim-$version-macos-arm64.tar.gz" \
             "appsim-$version-source.zip" SHA256SUMS

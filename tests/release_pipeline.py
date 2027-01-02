@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import tarfile
 import tempfile
 import tomllib
 import unittest
@@ -65,6 +66,40 @@ class ReleaseChecks(unittest.TestCase):
             checksum = release.digest(self.package / "bin" / name)
             self.assertEqual(json.loads(path.read_text())["artifacts"][name]["sha256"], checksum)
             self.assertIn(checksum, hashes)
+
+    def test_archive_keeps_the_signed_package_in_one_versioned_folder(self):
+        package, output = self.package / "appsim", self.package / "dist"
+        (package / "bin").mkdir(parents=True)
+        (package / "LICENSE").write_text("license")
+        (package / "bin" / "appsim").write_bytes(b"signed")
+        (package / "bin" / "appsim").chmod(0o755)
+        archive = release.package_archive(package, self.version, output)
+        name = f"appsim-{self.version}-macos-arm64"
+        self.assertEqual(archive, output / f"{name}.tar.gz")
+        with tarfile.open(archive) as tar:
+            self.assertEqual({entry.name for entry in tar}, {
+                name, f"{name}/LICENSE", f"{name}/bin", f"{name}/bin/appsim"})
+            self.assertEqual({(entry.uid, entry.gid, entry.uname, entry.gname) for entry in tar},
+                             {(0, 0, "", "")})
+            self.assertEqual(tar.getmember(f"{name}/bin/appsim").mode & 0o777, 0o755)
+            self.assertEqual(tar.extractfile(f"{name}/bin/appsim").read(), b"signed")
+        with self.assertRaises(FileExistsError):
+            release.package_archive(package, self.version, output)
+
+    def test_archive_refuses_links(self):
+        package = self.package / "appsim"
+        package.mkdir()
+        (package / "outside").symlink_to("/etc/hosts")
+        with self.assertRaises(ValueError):
+            release.package_archive(package, self.version, self.package / "dist")
+
+    def test_checksums_cover_every_published_file(self):
+        names = [f"appsim-{self.version}-arm64.dmg", f"appsim-{self.version}-macos-arm64.tar.gz"]
+        for name in names:
+            (self.package / name).write_bytes(name.encode())
+        release.release_files(self.version, self.package)
+        listed = [line.split("  ")[1] for line in (self.package / "SHA256SUMS").read_text().splitlines()]
+        self.assertEqual(sorted(listed), sorted(names + [f"appsim-{self.version}-source.zip"]))
 
 
 if __name__ == "__main__":

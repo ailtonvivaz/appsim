@@ -22,11 +22,11 @@ A temporary keychain password is generated for each signing job. Only the signin
 
 1. Update the version in Cargo.toml and Cargo.lock together. Merge the reviewed change into main. Confirm Checks, Security, Installed package and Documentation passed on that commit.
 2. Tag that commit with the matching `vX.Y.Z` and push only the tag. Release checks the version and main ancestry, repeats the audit and tests, then builds a fresh package on an Apple silicon runner.
-3. The signing job checks both executables, updates the inventory after signing, signs and notarizes the DMG, staples the ticket and runs both clients against the mounted image. An error stops publication. No unsigned fallback is published.
+3. The signing job checks both executables, updates the inventory after signing, signs and notarizes the DMG, staples the ticket and runs both clients against the mounted image. It then archives the same signed folder as `appsim-X.Y.Z-macos-arm64.tar.gz` and checks that its contents match the image. An error stops publication. No unsigned fallback is published.
 4. Review the draft, test its downloads, confirm the checksums and edit the release notes. Select **Publish release** in GitHub when ready. Keep it as the latest full release for Homebrew. This step publishes the tested bytes without rebuilding them.
 5. Homebrew downloads the published disk image, verifies it against SHA256SUMS and changes only the appsim cask in the tap. Once the workflow succeeds, install with `brew install --cask ailtonvivaz/tap/appsim` and run `appsim --version`. To retry a failed tap update, run Homebrew on the same release tag.
 
-The source ZIP includes the repository contents at the tag. The disk image contains an appsim folder with the CLI and viewer next to each other in bin, the inventory, license notices and examples. Keep the folder together.
+The source ZIP includes the repository contents at the tag. The disk image contains an appsim folder with the CLI and viewer next to each other in bin, the inventory, license notices and examples. Keep the folder together. The tar.gz holds the same files in a folder named after the version, for tools that download and unpack appsim without mounting an image.
 
 ## Verify changes
 

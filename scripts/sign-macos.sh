@@ -47,3 +47,5 @@ xcrun stapler staple "$dmg"
 xcrun stapler validate "$dmg"
 codesign --verify --strict "$dmg"
 spctl --assess --type open --context context:primary-signature "$dmg"
+# The notarization ticket covers these same signed executables. A tar.gz cannot be stapled.
+python3 -B scripts/release.py archive "$GITHUB_REF_NAME" "$package" dist
