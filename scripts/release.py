@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import tarfile
 import tomllib
 
 
@@ -42,12 +43,29 @@ def refresh_signed_package(package, version):
     hashes.write_text(manifest(package, [p for p in package.rglob('*') if p.is_file() and p != hashes]))
 
 
+def package_archive(package, version, folder):
+    """Archive the signed package under one versioned folder, for tools that install appsim."""
+    name = f'appsim-{version}-macos-arm64'
+    def entry(info):
+        if not (info.isfile() or info.isdir()):
+            raise ValueError(f'unexpected entry type: {info.name}')
+        info.uid = info.gid = 0
+        info.uname = info.gname = ''
+        return info
+    folder.mkdir(exist_ok=True)
+    archive = folder / f'{name}.tar.gz'
+    with tarfile.open(archive, 'x:gz') as tar:
+        tar.add(package, arcname=name, filter=entry)
+    return archive
+
+
 def release_files(version, folder):
     folder.mkdir(exist_ok=True)
     archive = folder / f'appsim-{version}-source.zip'
     subprocess.run(['git', 'archive', '--format=zip', f'--prefix=appsim-{version}/',
                     '-o', archive.resolve(), 'HEAD'], cwd=ROOT, check=True)
-    payload = [archive, folder / f'appsim-{version}-arm64.dmg']
+    payload = [archive, folder / f'appsim-{version}-arm64.dmg',
+               folder / f'appsim-{version}-macos-arm64.tar.gz']
     (folder / 'SHA256SUMS').write_text(manifest(folder, payload))
 
 
@@ -74,13 +92,16 @@ end'''
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['version', 'refresh', 'assets', 'cask'])
+    parser.add_argument('action', choices=['version', 'refresh', 'archive', 'assets', 'cask'])
     parser.add_argument('tag')
     parser.add_argument('folder', nargs='?', type=Path, default=Path('dist'))
+    parser.add_argument('output', nargs='?', type=Path, default=Path('dist'))
     args = parser.parse_args()
     version = version_for(args.tag)
     if args.action == 'refresh':
         refresh_signed_package(args.folder, version)
+    elif args.action == 'archive':
+        print(package_archive(args.folder, version, args.output))
     elif args.action == 'assets':
         release_files(version, args.folder)
     elif args.action == 'cask':
